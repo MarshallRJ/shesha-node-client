@@ -1,0 +1,5 @@
+{
+  "baseUrl": "https://your-shesha-instance.example.com",
+  "username": "admin",
+  "password": "your-password-here"
+}
