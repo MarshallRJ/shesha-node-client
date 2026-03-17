@@ -1,5 +1,5 @@
 {
-  "baseUrl": "https://your-shesha-instance.example.com",
+  "baseUrl": "https://linux-rsl-crm-api-test.azurewebsites.net",
   "username": "admin",
-  "password": "your-password-here"
+  "password": "123qwe"
 }

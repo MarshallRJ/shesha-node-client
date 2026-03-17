@@ -24,4 +24,10 @@ export class AuthService {
 
     return body.result;
   }
+
+  async signOff(accessToken: string): Promise<void> {
+    await this.http.post('/api/TokenAuth/SignOff', null, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  }
 }
