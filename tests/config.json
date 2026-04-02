@@ -1,5 +1,5 @@
 {
-  "baseUrl": "https://linux-rsl-crm-api-test.azurewebsites.net",
-  "username": "admin",
-  "password": "123qwe"
+  "baseUrl": "https://test.azurewebsites.net",
+  "username": "replace-me",
+  "password": "replace-me"
 }
