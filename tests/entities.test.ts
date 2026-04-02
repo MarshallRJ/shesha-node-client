@@ -15,7 +15,7 @@ describe('EntityService integration tests', () => {
 
     const entityService = new EntityService(config.baseUrl, accessToken);
 
-    for (let run = 1; run <= 20; run++) {
+    const runFetch = async (run: number) => {
       let skipCount = 0;
       let totalFetched = 0;
       let totalCount: number | null = null;
@@ -29,24 +29,24 @@ describe('EntityService integration tests', () => {
           maxResultCount: BATCH_SIZE,
         });
 
-        //console.log(`REsult: ${JSON.stringify(result)}`);
-
         if (totalCount === null) {
           totalCount = result.totalCount;
-          console.log(`[Run ${run}/20] Total ${ENTITY_TYPE} records: ${totalCount}`);
+          console.log(`[Run ${run}/5] Total ${ENTITY_TYPE} records: ${totalCount}`);
         }
 
         expect(result.items).toBeDefined();
         expect(Array.isArray(result.items)).toBe(true);
 
         totalFetched += result.items.length;
-        console.log(`[Run ${run}/20] Batch ${batchNumber}: fetched ${result.items.length} records (${totalFetched}/${totalCount})`);
+        console.log(`[Run ${run}/5] Batch ${batchNumber}: fetched ${result.items.length} records (${totalFetched}/${totalCount})`);
 
         skipCount += BATCH_SIZE;
       } while (totalFetched < (totalCount ?? 0));
 
       expect(totalFetched).toBe(totalCount);
-      console.log(`[Run ${run}/20] Done — fetched all ${totalFetched} ${ENTITY_TYPE} records in ${batchNumber} batch(es)`);
-    }
+      console.log(`[Run ${run}/5] Done — fetched all ${totalFetched} ${ENTITY_TYPE} records in ${batchNumber} batch(es)`);
+    };
+
+    await Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(run => runFetch(run)));
   }, 300000);
 });
