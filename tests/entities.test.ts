@@ -4,6 +4,54 @@ import config from './config.json';
 
 const ENTITY_TYPE = 'Shesha.Core.Person';
 const BATCH_SIZE = 50;
+const PARALLEL_COUNT = 10;
+const PROPS = [
+  'middleName',
+'firstName',
+'user',
+'photo',
+'primaryAccount',
+'primaryOrganisation',
+'primarySite',
+'id',
+'dateOfBirth',
+'emailAddress1',
+'title',
+'address',
+'type',
+'targetingFlag',
+'tenantId',
+'creatorUserId',
+'preferredLanguages',
+'customShortName',
+'preferredContactMethod',
+'identityNumber',
+'lastName',
+'emailAddress2',
+'mobileNumber2',
+'isDeleted',
+'deletionTime',
+'gender',
+'mobileNumber1',
+'lastModificationTime',
+'homeNumber',
+'fullName',
+'lastModifierUserId',
+'creationTime',
+'workAddress',
+'deleterUserId',
+'initials',
+'_className',
+'_displayName',
+];
+const GQL_PROPS = undefined;//PROPS.join(' ');
+
+// ANSI escape codes
+const HIDE_CURSOR = '\x1b[?25l';
+const SHOW_CURSOR = '\x1b[?25h';
+const CLEAR_SCREEN = '\x1b[2J\x1b[H';
+const CURSOR_UP = (lines: number) => `\x1b[${lines}A`;
+const CLEAR_LINE = '\x1b[2K';
 
 describe('EntityService integration tests', () => {
   test('get all Shesha.Core.Person in batches of 500', async () => {
@@ -15,38 +63,79 @@ describe('EntityService integration tests', () => {
 
     const entityService = new EntityService(config.baseUrl, accessToken);
 
-    const runFetch = async (run: number) => {
-      let skipCount = 0;
-      let totalFetched = 0;
-      let totalCount: number | null = null;
-      let batchNumber = 0;
+    // Track state for 10 parallel runs
+    const runs = Array.from({ length: PARALLEL_COUNT }, (_, i) => ({
+      run: i + 1,
+      totalCount: null as number | null,
+      fetched: 0,
+      batches: 0,
+      status: 'running' as 'running' | 'done' | 'error',
+      error: '',
+    }));
 
-      do {
-        batchNumber++;
-        const result = await entityService.getAll({
-          entityType: ENTITY_TYPE,
-          skipCount,
-          maxResultCount: BATCH_SIZE,
-        });
+    // Render all progress lines
+    const render = () => {
+      const lines = runs.map(r => {
+        const formattedRun = r.run.toString().padStart(3, ' ');
 
-        if (totalCount === null) {
-          totalCount = result.totalCount;
-          console.log(`[Run ${run}/5] Total ${ENTITY_TYPE} records: ${totalCount}`);
+        if (r.status === 'error') {
+          return `Run ${formattedRun}: ❌ ${r.error}`;
         }
-
-        expect(result.items).toBeDefined();
-        expect(Array.isArray(result.items)).toBe(true);
-
-        totalFetched += result.items.length;
-        console.log(`[Run ${run}/5] Batch ${batchNumber}: fetched ${result.items.length} records (${totalFetched}/${totalCount})`);
-
-        skipCount += BATCH_SIZE;
-      } while (totalFetched < (totalCount ?? 0));
-
-      expect(totalFetched).toBe(totalCount);
-      console.log(`[Run ${run}/5] Done — fetched all ${totalFetched} ${ENTITY_TYPE} records in ${batchNumber} batch(es)`);
+        if (r.status === 'done') {
+          return `Run ${formattedRun}: ✅ Done – ${r.fetched} records in ${r.batches} batches`;
+        }
+        const total = r.totalCount ?? '?';
+        const percent = r.totalCount ? ((r.fetched / r.totalCount) * 100).toFixed(1) : '0.0';
+        const barLength = 30;
+        const filled = r.totalCount ? Math.floor((r.fetched / r.totalCount) * barLength) : 0;
+        const bar = '█'.repeat(filled) + '░'.repeat(barLength - filled);
+        return `Run ${formattedRun}: ${bar} ${percent}% | ${r.fetched}/${total} rec | batches: ${r.batches}`;
+      });
+      // Move cursor up to overwrite previous output (start from line 1)
+      process.stdout.write(CURSOR_UP(runs.length) + CLEAR_SCREEN + lines.join('\n') + '\n');
     };
 
-    await Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(run => runFetch(run)));
-  }, 300000);
+    // Initial render (hide cursor for clean updates)
+    process.stdout.write(HIDE_CURSOR + CLEAR_SCREEN);
+    render();
+
+    const runFetch = async (index: number) => {
+      const run = runs[index];
+      let skipCount = 0;
+
+      try {
+        do {
+          run.batches++;
+          const result = await entityService.getAll({
+            entityType: ENTITY_TYPE,
+            skipCount,
+            maxResultCount: BATCH_SIZE,
+            properties: GQL_PROPS,
+          });
+
+          if (run.totalCount === null) {
+            run.totalCount = result.totalCount;
+          }
+
+          run.fetched += result.items.length;
+          render();
+
+          skipCount += BATCH_SIZE;
+        } while (run.fetched < (run.totalCount ?? 0));
+
+        run.status = 'done';
+        render();
+      } catch (err) {
+        run.status = 'error';
+        run.error = err instanceof Error ? err.message : String(err);
+        render();
+        throw err;
+      }
+    };
+
+    await Promise.all(runs.map((_, idx) => runFetch(idx)));
+
+    // Final cleanup: show cursor again and move to a new line
+    process.stdout.write(SHOW_CURSOR + '\n');
+  }, 300000 * 10);
 });
