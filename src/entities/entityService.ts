@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from 'axios';
 import { GetAllInput, GetAllResult, GetAllResponse } from '../types/entities';
+import https from 'https';
 
 export class EntityService {
   private readonly http: AxiosInstance;
@@ -11,6 +12,9 @@ export class EntityService {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
+      httpsAgent: new https.Agent({
+        rejectUnauthorized: false
+      })
     });
   }
 

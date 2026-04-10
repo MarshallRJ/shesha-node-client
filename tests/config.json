@@ -1,5 +1,5 @@
 {
-  "baseUrl": "https://test.azurewebsites.net",
-  "username": "replace-me",
-  "password": "replace-me"
+  "baseUrl": "https://linux-functional-api-test.azurewebsites.net",
+  "username": "admin",
+  "password": "123qwe"
 }
