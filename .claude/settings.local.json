@@ -2,7 +2,11 @@
   "permissions": {
     "allow": [
       "Bash(npm install:*)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(ls:*)",
+      "WebFetch(domain:linux-rsl-crm-api-test.azurewebsites.net)",
+      "Bash(npx ts-node *)",
+      "Bash(npx jest *)"
     ]
   }
 }

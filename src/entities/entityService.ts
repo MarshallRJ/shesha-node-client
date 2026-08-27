@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
-import { GetAllInput, GetAllResult, GetAllResponse } from '../types/entities';
+import { GetAllInput, GetAllResult, GetAllResponse, GetInput, GetResponse } from '../types/entities';
 import https from 'https';
 
 export class EntityService {
@@ -27,6 +27,20 @@ export class EntityService {
     const body = response.data;
     if (!body.success) {
       throw new Error(`GetAll failed: ${JSON.stringify(body.error)}`);
+    }
+
+    return body.result;
+  }
+
+  async get<T = Record<string, unknown>>(input: GetInput): Promise<T> {
+    const response = await this.http.get<GetResponse<T>>(
+      '/api/services/app/Entities/Get',
+      { params: input }
+    );
+
+    const body = response.data;
+    if (!body.success) {
+      throw new Error(`Get failed: ${JSON.stringify(body.error)}`);
     }
 
     return body.result;

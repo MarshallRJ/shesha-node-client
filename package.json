@@ -8,7 +8,10 @@
     "build": "tsc",
     "test": "jest",
     "test:integration": "jest --testPathPattern=tests/",
-    "test:entities:loop": "node scripts/loop-test.js"
+    "test:entities:loop": "node scripts/loop-test.js",
+    "test:entities:random": "jest -t \"20 parallel threads\"",
+    "test:storedfiles": "jest tests/storedFiles.test.ts",
+    "test:scheduler:loop": "cross-env RUN_SCHEDULER_LOOP=true CONCURRENCY=25 LOOP_COUNT=20 jest tests/scheduler.test.ts --runInBand"
   },
   "dependencies": {
     "axios": "^1.7.0"
@@ -16,6 +19,7 @@
   "devDependencies": {
     "@types/jest": "^29.5.0",
     "@types/node": "^20.0.0",
+    "cross-env": "^7.0.3",
     "jest": "^29.5.0",
     "ts-jest": "^29.1.0",
     "typescript": "^5.4.0"

@@ -9,6 +9,20 @@ export interface GetAllInput {
   maxResultCount?: number;
 }
 
+export interface GetInput {
+  entityType: string;
+  id: string;
+  properties?: string;
+}
+
+export interface GetResponse<T = Record<string, unknown>> {
+  result: T;
+  targetUrl: string | null;
+  success: boolean;
+  error: unknown | null;
+  unAuthorizedRequest: boolean;
+}
+
 export interface GetAllResult<T = Record<string, unknown>> {
   items: T[];
   totalCount: number;

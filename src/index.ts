@@ -1,6 +1,10 @@
 export { AuthService } from './auth/authService';
 export { EntityService } from './entities/entityService';
 export { EntityConfigService } from './entityConfig/entityConfigService';
+export { StoredFileService } from './storedFiles/storedFileService';
+export { SchedulerService } from './scheduler/schedulerService';
 export * from './types/auth';
 export * from './types/entities';
 export * from './types/entityConfig';
+export * from './types/storedFiles';
+export * from './types/scheduler';
