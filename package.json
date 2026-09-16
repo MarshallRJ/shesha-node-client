@@ -11,7 +11,11 @@
     "test:entities:loop": "node scripts/loop-test.js",
     "test:entities:random": "jest -t \"20 parallel threads\"",
     "test:storedfiles": "jest tests/storedFiles.test.ts",
-    "test:scheduler:loop": "cross-env RUN_SCHEDULER_LOOP=true CONCURRENCY=25 LOOP_COUNT=20 jest tests/scheduler.test.ts --runInBand"
+    "test:scheduler:loop": "cross-env RUN_SCHEDULER_LOOP=true CONCURRENCY=25 LOOP_COUNT=20 jest tests/scheduler.test.ts --runInBand",
+    "test:leak:amplify": "jest tests/leak-amplify.test.ts --runInBand",
+    "test:leak:amplify:loop": "cross-env LOOP_COUNT=200 QUERIES_PER_LOOP=50 jest tests/leak-amplify.test.ts --runInBand",
+    "leak:token": "node scripts/arm-leak.js token",
+    "leak:spam": "node scripts/arm-leak.js spam"
   },
   "dependencies": {
     "axios": "^1.7.0"
